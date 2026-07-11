@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda ESPE - Checkout</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="contenedor">
+  <h1>🛒 Tienda ESPE</h1>
+  <p class="subtitulo">Venta de Licencias de Software</p>
+  <p class="componente">Componente A · Productor (Checkout)</p>
+
+  <form id="formCheckout">
+    <label for="id_orden">ID de Orden</label>
+    <input type="number" id="id_orden" required placeholder="Ej. 1024">
+
+    <label for="cliente">Nombre del Cliente</label>
+    <input type="text" id="cliente" required placeholder="Ej. Juan Perez">
+
+    <label for="monto">Monto (USD)</label>
+    <input type="number" step="0.01" id="monto" required placeholder="Ej. 99.50">
+
+    <label for="email">Correo Electronico</label>
+    <input type="email" id="email" required placeholder="Ej. juan@espe.edu.ec">
+
+    <button type="submit">Registrar Compra</button>
+  </form>
+
+  <div id="log">Esperando interaccion...</div>
+</div>
+
+<script>
+const form = document.getElementById('formCheckout');
+const log = document.getElementById('log');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const pedido = {
+    id_orden: document.getElementById('id_orden').value,
+    cliente: document.getElementById('cliente').value,
+    monto: document.getElementById('monto').value,
+    email: document.getElementById('email').value
+  };
+
+  log.textContent = 'Enviando pedido a la cola...';
+  log.className = '';
+
+  try {
+    const resp = await fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pedido)
+    });
+    const data = await resp.json();
+    log.textContent = data.mensaje;
+    log.className = data.ok ? 'ok' : 'error';
+  } catch (err) {
+    log.textContent = '❌ Error al conectar con el servidor';
+    log.className = 'error';
+  }
+});
+</script>
+</body>
+</html>

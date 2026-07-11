@@ -1,0 +1,13 @@
+{
+  "name": "componente-b-consumidor",
+  "version": "1.0.0",
+  "description": "Componente B - Consumidor/Worker de facturacion - Laboratorio 3 - Arquitectura de Software ESPE",
+  "main": "worker.js",
+  "scripts": {
+    "start": "node worker.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "express": "^4.19.2"
+  }
+}

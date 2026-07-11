@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worker de Facturación - Dashboard</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="contenedor">
+  <h1>👷 Worker de Facturación</h1>
+  <p class="subtitulo">Componente B · Consumidor (RabbitMQ)</p>
+  <p id="estado" class="estado">Conectando al servidor de eventos...</p>
+
+  <div id="lista" class="lista">
+    <p class="vacio">Aún no se ha procesado ningún pedido.</p>
+  </div>
+</div>
+
+<script>
+const estadoEl = document.getElementById('estado');
+const listaEl = document.getElementById('lista');
+let huboVacio = true;
+
+const fuente = new EventSource('/events');
+
+fuente.onopen = () => {
+  estadoEl.textContent = '🟢 Conectado. Escuchando cola_facturacion en vivo...';
+};
+
+fuente.onerror = () => {
+  estadoEl.textContent = '🔴 Conexión perdida con el worker...';
+};
+
+fuente.onmessage = (evento) => {
+  const data = JSON.parse(evento.data);
+
+  if (data.tipo === 'estado') {
+    estadoEl.textContent = 'ℹ️ ' + data.texto;
+    return;
+  }
+
+  if (huboVacio) {
+    listaEl.innerHTML = '';
+    huboVacio = false;
+  }
+
+  const idOrden = data.pedido ? data.pedido.id_orden : '';
+  let fila = document.getElementById('orden-' + idOrden);
+
+  if (!fila) {
+    fila = document.createElement('div');
+    fila.id = 'orden-' + idOrden;
+    fila.className = 'fila procesando';
+    listaEl.prepend(fila);
+  }
+
+  if (data.tipo === 'procesando') {
+    fila.className = 'fila procesando';
+    fila.innerHTML = `<span class="badge">Orden #${idOrden}</span> ⏳ ${data.texto}`;
+  } else if (data.tipo === 'finalizado') {
+    fila.className = 'fila finalizado';
+    fila.innerHTML = `<span class="badge">Orden #${idOrden}</span> ✅ ${data.texto}`;
+  }
+};
+</script>
+</body>
+</html>
